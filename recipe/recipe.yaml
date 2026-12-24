@@ -48,14 +48,10 @@ requirements:
     - ${{ compiler('rust') }}
     - ${{ stdlib('c') }}
     - cargo-bundle-licenses
-    - if: linux
-      then:
-        - libclang
     # libclang's package has the shared library and not the builtin headers.
-    # On Windows those headers come from clang, beside the library, and the
-    # package does not replace the MSVC compiler. Linux already finds them
-    # through gcc, which the linux-64 build confirmed.
-    - if: win
+    # The clang package supplies those headers, including stddef.h.
+    # It does not replace gcc on linux or MSVC on Windows.
+    - if: linux or win
       then:
         - libclang
         - clang
@@ -63,12 +59,12 @@ requirements:
     - python
     - pip
     - maturin
-    - array-api-compat
+    - array-api-compat >=1.12
     - numpy
   run:
     - python
     - numpy
-    - array-api-compat
+    - array-api-compat >=1.12
 
 tests:
   - python:
