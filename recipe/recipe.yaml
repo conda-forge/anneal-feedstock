@@ -11,20 +11,9 @@ package:
 source:
   - url: https://pypi.org/packages/source/a/anneal/anneal-${{ version }}.tar.gz
     sha256: 25aa0c6f87f33f3bbdc6a87932c2d3a3e60e6bb2bcf0254566635f8246233bb6
-  # 0.11.1's sdist declares path deps on the patched nng crates but does not
-  # ship them. Take those trees from the matching tag. nng path-depends on
-  # ../nng-sys, so both directories are required before cargo metadata runs.
-  - url: https://github.com/HaoZeke/anneal/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: cd5449876470e41029c44d407a962af8b93dedc41a4a5f7c2c9ccf2909c173b0
-    target_directory: _upstream
-    filter:
-      - vendor/nng/**
-      - vendor/nng-sys/**
-
 build:
   number: 0
   script:
-    - ${{ PYTHON }} -c "import shutil; from pathlib import Path; src=Path('_upstream/vendor'); dst=Path('vendor'); dst.mkdir(exist_ok=True); shutil.copytree(src/'nng', dst/'nng', dirs_exist_ok=True); shutil.copytree(src/'nng-sys', dst/'nng-sys', dirs_exist_ok=True)"
     # graphkey builds nauty-Traces-sys, whose bindgen needs libclang. The linux
     # C compiler is gcc, so libclang is not already on the search path. macOS
     # already finds the toolchain's libclang and is left alone.
