@@ -11,6 +11,7 @@ package:
 source:
   - url: https://pypi.org/packages/source/a/anneal/anneal-${{ version }}.tar.gz
     sha256: 25aa0c6f87f33f3bbdc6a87932c2d3a3e60e6bb2bcf0254566635f8246233bb6
+
 build:
   number: 0
   script:

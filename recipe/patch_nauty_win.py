@@ -13,6 +13,8 @@ from pathlib import Path
 
 def replace_once(text, old, new, label):
     count = text.count(old)
+    if count == 0 and text.count(new) == 1:
+        return text
     if count != 1:
         raise SystemExit(f"{label}: expected 1 occurrence, found {count}")
     return text.replace(old, new, 1)
@@ -105,9 +107,12 @@ def patch_tree(root):
 #include <intrin.h>
 """
     count = text.count(old_intrin)
-    if count != 2:
+    if count == 0 and text.count(new_intrin) == 2:
+        pass
+    elif count != 2:
         raise SystemExit(f"MSVC intrinsic blocks: expected 2, found {count}")
-    text = text.replace(old_intrin, new_intrin)
+    else:
+        text = text.replace(old_intrin, new_intrin)
     nauty_h.write_text(text, encoding="utf-8", newline="\n")
 
     text = gtools_h.read_text(encoding="utf-8")
@@ -167,12 +172,14 @@ def patch_tree(root):
 def cargo_copies():
     import os
 
+    # Patch only the cargo home this build fetched into.
     roots = []
     if os.environ.get("CARGO_HOME"):
         roots.append(Path(os.environ["CARGO_HOME"]))
-    if os.environ.get("BUILD_PREFIX"):
+    elif os.environ.get("BUILD_PREFIX"):
         roots.append(Path(os.environ["BUILD_PREFIX"]) / ".cargo")
-    roots.append(Path.home() / ".cargo")
+    else:
+        roots.append(Path.home() / ".cargo")
     found = []
     seen = set()
     for root in roots:
