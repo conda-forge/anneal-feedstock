@@ -38,6 +38,12 @@ requirements:
     - ${{ compiler('rust') }}
     - ${{ stdlib('c') }}
     - cargo-bundle-licenses
+    # libz-ng-sys builds zlib-ng with CMake.
+    # Linux and macOS use the Unix Makefiles generator.
+    - cmake
+    - if: linux or osx
+      then:
+        - make
     # libclang's package has the shared library and not the builtin headers.
     # The clang package supplies those headers, including stddef.h.
     # It does not replace gcc on linux or MSVC on Windows.
