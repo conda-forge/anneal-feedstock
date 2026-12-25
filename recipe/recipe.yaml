@@ -38,11 +38,14 @@ requirements:
     - ${{ compiler('rust') }}
     - ${{ stdlib('c') }}
     - cargo-bundle-licenses
-    # libz-ng-sys builds zlib-ng with CMake.
+    # On Linux and macOS, libz-ng-sys builds zlib-ng with CMake.
+    # On Windows, readcon-core uses the Rust flate2 backend and does not compile libz-ng-sys.
     # Linux and macOS use the Unix Makefiles generator.
-    - cmake
+    # The Linux build fails without the make package.
+    # On macOS, /usr/bin/make is already present, and cmake is still required.
     - if: linux or osx
       then:
+        - cmake
         - make
     # libclang's package has the shared library and not the builtin headers.
     # The clang package supplies those headers, including stddef.h.
