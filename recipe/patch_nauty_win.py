@@ -1,10 +1,10 @@
 """Make the bundled nauty 2.9.3 sources compile with the Windows MSVC toolchain.
 
-nauty-Traces-sys 0.11.0 vendors a Unix configure of nauty. That header includes
-unistd.h and calls POSIX helpers the conda-forge win-64 compiler does not
-provide. The same header's MSVC bit-scan block passes the index pointer by the
-wrong level, so it cannot compile either. This edits the extracted crate before
-the build. It does not change the published crate or the linux and macOS builds.
+nauty-Traces-sys 0.11.0 vendors a Unix configure of nauty.
+That header includes unistd.h and calls POSIX helpers the conda-forge win-64 compiler does not provide.
+The same header's MSVC bit-scan block passes the index pointer by the wrong level, so it cannot compile either.
+This edits the extracted crate before the build.
+It does not change the published crate or the linux and macOS builds.
 """
 
 import sys
@@ -95,9 +95,9 @@ def patch_tree(root):
 """,
         "NORET_ATTR",
     )
-    # The vendored MSVC helpers do not compile: _BitScanReverse64 is called
-    # with an unsigned long** and the popcount pragma is misspelled. Skip
-    # both blocks. The portable FIRSTBITNZMAC and POPCOUNTMAC fallbacks remain.
+    # The vendored MSVC helpers do not compile: _BitScanReverse64 is called with an unsigned long** and the popcount pragma is misspelled.
+    # Skip both blocks.
+    # The portable FIRSTBITNZMAC and POPCOUNTMAC fallbacks remain.
     old_intrin = """#elif defined(_MSC_VER)
 #if _MSC_VER >= 1800
 #include <intrin.h>

@@ -15,14 +15,14 @@ source:
 build:
   number: 0
   script:
-    # graphkey builds nauty-Traces-sys, whose bindgen needs libclang. The linux
-    # C compiler is gcc, so libclang is not already on the search path. macOS
-    # already finds the toolchain's libclang and is left alone.
+    # graphkey builds nauty-Traces-sys, whose bindgen needs libclang.
+    # The linux C compiler is gcc, so libclang is not already on the search path.
+    # macOS already finds the toolchain's libclang and is left alone.
     - if: linux
       then:
         - export LIBCLANG_PATH=$BUILD_PREFIX/lib
-    # The vendored nauty 2.9.3 configure is Unix. On win-64, MSVC stops at
-    # unistd.h, and c_long is 32 bits so the crate would pick a 32-bit word.
+    # The vendored nauty 2.9.3 configure is Unix.
+    # On win-64, MSVC stops at unistd.h, and c_long is 32 bits so the crate would pick a 32-bit word.
     - if: win
       then:
         - set "LIBCLANG_PATH=%BUILD_PREFIX%\Library\bin"
