@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: anneal
-  version: "0.11.1"
+  version: "0.15.0"
 
 package:
   name: ${{ name|lower }}
@@ -10,21 +10,25 @@ package:
 
 source:
   - url: https://pypi.org/packages/source/a/anneal/anneal-${{ version }}.tar.gz
-    sha256: d3b34913c23cb6c68e1376096063fc705328360ba5ebaef698e0d6919e671bab
-  # 0.11.1's sdist declares path deps on the patched nng crates but does not
-  # ship them. Take those trees from the matching tag. nng path-depends on
-  # ../nng-sys, so both directories are required before cargo metadata runs.
-  - url: https://github.com/HaoZeke/anneal/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 9fbd4440d1eecdb8c225aa0e97e93d72d172d6f79a49735eaf243059157b5ebd
-    target_directory: _upstream
-    filter:
-      - vendor/nng/**
-      - vendor/nng-sys/**
+    sha256: a2ca57aa7959a7d2258cf83e943f7f3feb3eff6e9c16dcfeca65d48fa66a05c9
 
 build:
   number: 0
   script:
-    - ${{ PYTHON }} -c "import shutil; from pathlib import Path; src=Path('_upstream/vendor'); dst=Path('vendor'); dst.mkdir(exist_ok=True); shutil.copytree(src/'nng', dst/'nng', dirs_exist_ok=True); shutil.copytree(src/'nng-sys', dst/'nng-sys', dirs_exist_ok=True)"
+    # graphkey builds nauty-Traces-sys, whose bindgen needs libclang.
+    # The linux C compiler is gcc, so libclang is not already on the search path.
+    # macOS already finds the toolchain's libclang and is left alone.
+    - if: linux
+      then:
+        - export LIBCLANG_PATH=$BUILD_PREFIX/lib
+    # The vendored nauty 2.9.3 configure is Unix.
+    # On win-64, MSVC stops at unistd.h, and c_long is 32 bits so the crate would pick a 32-bit word.
+    - if: win
+      then:
+        - set "LIBCLANG_PATH=%BUILD_PREFIX%\Library\bin"
+        - set "NAUTY_TRACES_WORDSIZE=64"
+        - cargo fetch --locked
+        - ${{ PYTHON }} "${{ RECIPE_DIR }}/patch_nauty_win.py"
     - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
     - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
@@ -34,16 +38,32 @@ requirements:
     - ${{ compiler('rust') }}
     - ${{ stdlib('c') }}
     - cargo-bundle-licenses
+    # On Linux and macOS, libz-ng-sys builds zlib-ng with CMake.
+    # On Windows, readcon-core uses the Rust flate2 backend and does not compile libz-ng-sys.
+    # Linux and macOS use the Unix Makefiles generator.
+    # The Linux build fails without the make package.
+    # macOS keeps the make package so the build does not depend on /usr/bin/make.
+    - if: linux or osx
+      then:
+        - cmake
+        - make
+    # libclang's package has the shared library and not the builtin headers.
+    # The clang package supplies those headers, including stddef.h.
+    # It does not replace gcc on linux or MSVC on Windows.
+    - if: linux or win
+      then:
+        - libclang
+        - clang
   host:
     - python
     - pip
     - maturin
-    - array-api-compat
+    - array-api-compat >=1.12
     - numpy
   run:
     - python
     - numpy
-    - array-api-compat
+    - array-api-compat >=1.12
 
 tests:
   - python:
