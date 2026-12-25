@@ -42,7 +42,7 @@ requirements:
     # On Windows, readcon-core uses the Rust flate2 backend and does not compile libz-ng-sys.
     # Linux and macOS use the Unix Makefiles generator.
     # The Linux build fails without the make package.
-    # On macOS, /usr/bin/make is already present, and cmake is still required.
+    # macOS keeps the make package so the build does not depend on /usr/bin/make.
     - if: linux or osx
       then:
         - cmake
