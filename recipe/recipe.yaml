@@ -25,6 +25,20 @@ build:
   number: 0
   script:
     - ${{ PYTHON }} -c "import shutil; from pathlib import Path; src=Path('_upstream/vendor'); dst=Path('vendor'); dst.mkdir(exist_ok=True); shutil.copytree(src/'nng', dst/'nng', dirs_exist_ok=True); shutil.copytree(src/'nng-sys', dst/'nng-sys', dirs_exist_ok=True)"
+    # graphkey builds nauty-Traces-sys, whose bindgen needs libclang. The linux
+    # C compiler is gcc, so libclang is not already on the search path. macOS
+    # already finds the toolchain's libclang and is left alone.
+    - if: linux
+      then:
+        - export LIBCLANG_PATH=$BUILD_PREFIX/lib
+    # The vendored nauty 2.9.3 configure is Unix. On win-64, MSVC stops at
+    # unistd.h, and c_long is 32 bits so the crate would pick a 32-bit word.
+    - if: win
+      then:
+        - set "LIBCLANG_PATH=%BUILD_PREFIX%\Library\bin"
+        - set "NAUTY_TRACES_WORDSIZE=64"
+        - cargo fetch --locked
+        - ${{ PYTHON }} "${{ RECIPE_DIR }}/patch_nauty_win.py"
     - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
     - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
@@ -34,16 +48,23 @@ requirements:
     - ${{ compiler('rust') }}
     - ${{ stdlib('c') }}
     - cargo-bundle-licenses
+    # libclang's package has the shared library and not the builtin headers.
+    # The clang package supplies those headers, including stddef.h.
+    # It does not replace gcc on linux or MSVC on Windows.
+    - if: linux or win
+      then:
+        - libclang
+        - clang
   host:
     - python
     - pip
     - maturin
-    - array-api-compat
+    - array-api-compat >=1.12
     - numpy
   run:
     - python
     - numpy
-    - array-api-compat
+    - array-api-compat >=1.12
 
 tests:
   - python:
