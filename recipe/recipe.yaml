@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: anneal
-  version: "0.11.1"
+  version: "0.17.2"
 
 package:
   name: ${{ name|lower }}
@@ -10,12 +10,12 @@ package:
 
 source:
   - url: https://pypi.org/packages/source/a/anneal/anneal-${{ version }}.tar.gz
-    sha256: d3b34913c23cb6c68e1376096063fc705328360ba5ebaef698e0d6919e671bab
+    sha256: 09ccf5c475b7d909433524427d8d96558c56360bc6a9c58aeadddf37268fa215
   # 0.11.1's sdist declares path deps on the patched nng crates but does not
   # ship them. Take those trees from the matching tag. nng path-depends on
   # ../nng-sys, so both directories are required before cargo metadata runs.
   - url: https://github.com/HaoZeke/anneal/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 9fbd4440d1eecdb8c225aa0e97e93d72d172d6f79a49735eaf243059157b5ebd
+    sha256: a0b3141c0109b26f95bda3514115ec71f43adfaaa7fa7d225cc63f45796825da
     target_directory: _upstream
     filter:
       - vendor/nng/**
